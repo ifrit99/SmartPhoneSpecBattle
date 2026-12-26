@@ -35,7 +35,13 @@ void main() {
 
     for (final key in _portraitKeys) {
       final a = anchorsFor(key);
-      for (final value in [a.headTopY, a.chestY, a.shoulderY, a.centerX]) {
+      for (final value in [
+        a.headTopY,
+        a.chestY,
+        a.shoulderY,
+        a.centerX,
+        a.faceX
+      ]) {
         expect(value, inInclusiveRange(0, 47), reason: '$key=$value');
       }
     }

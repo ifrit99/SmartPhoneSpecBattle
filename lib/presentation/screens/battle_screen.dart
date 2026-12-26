@@ -470,16 +470,21 @@ class _BattleScreenState extends State<BattleScreen> {
 
   Widget _buildBattleField() {
     final screenSize = MediaQuery.sizeOf(context);
-    // 画面高さの38%を基準に、最小200・最大320の範囲で制約
-    final fieldHeight = (screenSize.height * 0.38).clamp(200.0, 320.0);
-    // キャラサイズは画面幅の18%を基準に、最小50・最大100の範囲
-    final charSize = (screenSize.width * 0.18).clamp(50.0, 100.0);
-    final enemySpriteTopPadding = (charSize * 0.52).clamp(28.0, 42.0);
+    // 敵の上だけ音量ボタンと詠唱時の浮き上がりの余白を取る。
+    final compact = screenSize.height < 500 || screenSize.width < 320;
+    final charSize = compact ? 48.0 : 96.0;
+    const enemySpriteTopPadding = 42.0;
+    const gap = 20.0;
+    const padding = 16.0;
+    final playerHeight = compact ? 76.0 : charSize;
+    final minHeight =
+        padding * 2 + charSize + playerHeight + enemySpriteTopPadding + gap;
+    final fieldHeight = (screenSize.height * 0.38).clamp(minHeight, 320.0);
 
     return Container(
       height: fieldHeight,
       width: double.infinity,
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(padding),
       child: Stack(
         key: _fieldKey,
         children: [
@@ -522,7 +527,7 @@ class _BattleScreenState extends State<BattleScreen> {
                   children: [
                     Expanded(child: _buildCharacterInfo(_currentEnemy, false)),
                     Padding(
-                      padding: EdgeInsets.only(
+                      padding: const EdgeInsets.only(
                         top: enemySpriteTopPadding,
                         right: 4,
                       ),
@@ -538,9 +543,10 @@ class _BattleScreenState extends State<BattleScreen> {
                   ],
                 ),
               ),
-              const SizedBox(height: 20),
+              const SizedBox(height: gap),
               // 下部: プレイヤーキャラクター
-              Expanded(
+              SizedBox(
+                height: playerHeight,
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.end,
                   children: [
@@ -571,7 +577,9 @@ class _BattleScreenState extends State<BattleScreen> {
   Widget _buildCharacterInfo(Character char, bool isPlayer) {
     final stats = char.currentStats;
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 8),
+      // 突進時はキャラが最大約12pxだけHP表示に近づく。
+      padding:
+          EdgeInsets.only(left: isPlayer ? 16 : 8, right: isPlayer ? 8 : 16),
       child: Column(
         crossAxisAlignment:
             isPlayer ? CrossAxisAlignment.end : CrossAxisAlignment.start,
