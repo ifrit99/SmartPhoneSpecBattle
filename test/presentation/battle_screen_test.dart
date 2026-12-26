@@ -5,8 +5,43 @@ import 'package:spec_battle_game/domain/enums/element_type.dart';
 import 'package:spec_battle_game/domain/models/character.dart';
 import 'package:spec_battle_game/domain/models/stats.dart';
 import 'package:spec_battle_game/presentation/screens/battle_screen.dart';
+import 'package:spec_battle_game/presentation/battle/battle_cue.dart';
+import 'package:spec_battle_game/presentation/widgets/battle/battle_sprite.dart';
 
 void main() {
+  for (final size in [const Size(360, 640), const Size(430, 932)]) {
+    testWidgets('$size で96pxのキャラが突進してもHP表示と重ならない', (tester) async {
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = size;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      await SoundService().setBgmMuted(true);
+      await tester.pumpWidget(MaterialApp(
+        home: BattleScreen(player: _character('フレア'), enemy: _character('アクア')),
+      ));
+      for (final sprite
+          in tester.widgetList<BattleSprite>(find.byType(BattleSprite))) {
+        expect(sprite.height, 96);
+        sprite.controller.play(SpriteState.attack);
+      }
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 120));
+      final portraits = find.descendant(
+        of: find.byType(BattleSprite),
+        matching: find.byType(Image),
+      );
+      expect(portraits, findsNWidgets(2));
+      for (var i = 0; i < 2; i++) {
+        final rect = tester.getRect(portraits.at(i));
+        expect(rect.size, const Size.square(96));
+        for (final label in ['HP', '100/100']) {
+          expect(
+              rect.overlaps(tester.getRect(find.text(label).at(i))), isFalse);
+        }
+      }
+    });
+  }
+
   tearDown(() async {
     await SoundService().setBgmMuted(false);
   });

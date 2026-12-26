@@ -163,7 +163,7 @@ class CharacterPortrait extends StatelessWidget {
     );
   }
 
-  /// 現行 `charSize` の正方形アンカーを維持し、48 または 96 論理 px に整数倍する。
+  /// 本体は192pxから縮小し、装飾は従来の48マスを整数倍で重ねる。
   Widget _buildBattlePortrait(String assetPath, String portraitKey) {
     final spriteSize = height >= 96 ? 96.0 : 48.0;
     final accessoryPath = battleAccessoryAssetPath(character.accessoryIndex);
@@ -185,21 +185,26 @@ class CharacterPortrait extends StatelessWidget {
                 width: spriteSize,
                 height: spriteSize,
                 fit: BoxFit.fill,
-                filterQuality: FilterQuality.none,
-                isAntiAlias: false,
+                filterQuality: FilterQuality.medium,
                 errorBuilder: (context, error, stackTrace) =>
                     _fallbackPixel(size: spriteSize),
               ),
               if (accessoryPath != null)
-                ColorFiltered(
-                  colorFilter: ColorFilter.mode(tint, BlendMode.modulate),
-                  child: Image.asset(
-                    accessoryPath,
-                    width: spriteSize,
-                    height: spriteSize,
-                    fit: BoxFit.fill,
-                    filterQuality: FilterQuality.none,
-                    isAntiAlias: false,
+                Transform.translate(
+                  offset: _accessoryOffset(anchorsFor(portraitKey)) *
+                      (spriteSize / 48),
+                  child: Transform.scale(
+                    scale: _accessoryScale,
+                    child: ColorFiltered(
+                      colorFilter: ColorFilter.mode(tint, BlendMode.modulate),
+                      child: Image.asset(
+                        accessoryPath,
+                        width: spriteSize,
+                        height: spriteSize,
+                        fit: BoxFit.fill,
+                        filterQuality: FilterQuality.low,
+                      ),
+                    ),
                   ),
                 ),
               if (showAura)
@@ -215,6 +220,27 @@ class CharacterPortrait extends StatelessWidget {
         ),
       ),
     );
+  }
+
+  // 旧ドット絵の装飾を、3D風イラストの頭幅に合わせて縮小する。
+  static const _accessoryScale = 30 / 48;
+
+  Offset _accessoryOffset(BattleAnchors a) {
+    // PNG内の装飾の中心と、重ねたい部位。単位は48マス。
+    final (x, y, targetX, targetY) = switch (character.accessoryIndex % 8) {
+      1 => (24, 7, a.faceX - 2, a.headTopY + 4),
+      2 => (24, 12, a.faceX, a.shoulderY - 4),
+      3 => (34, 13, a.faceX - 5, a.shoulderY - 3),
+      4 => (25, 25, a.centerX, a.chestY),
+      5 => (21, 20, a.centerX - 2, a.shoulderY + 4),
+      6 => (34, 23, a.centerX + 6, a.chestY + 4),
+      7 => (24, 8, a.faceX - 1, a.headTopY + 5),
+      _ => (24, 24, 24, 24),
+    };
+    const center = Offset(24, 24);
+    final source = Offset(x.toDouble(), y.toDouble());
+    final target = Offset(targetX.toDouble(), targetY.toDouble());
+    return target - center - (source - center) * _accessoryScale;
   }
 
   Widget _fallbackPixel({required double size}) {

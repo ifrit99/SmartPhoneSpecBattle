@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -102,6 +103,18 @@ Finder _accessoryOverlayImage() {
 }
 
 void main() {
+  test('バトル画像は192×192のPNGで各15KB以内', () {
+    for (final key in _gridElements.keys) {
+      final bytes =
+          File('assets/images/characters/${key}_battle.png').readAsBytesSync();
+      expect(bytes.length, lessThanOrEqualTo(15000), reason: key);
+      final header = ByteData.sublistView(bytes);
+      expect(header.getUint32(0), 0x89504e47, reason: key);
+      expect(header.getUint32(16), 192, reason: key);
+      expect(header.getUint32(20), 192, reason: key);
+    }
+  });
+
   test('battleAccessoryAssetPath は 1–7 を PNG に、0 を null にする', () {
     expect(battleAccessoryAssetPath(0), isNull);
     expect(
@@ -271,10 +284,10 @@ void main() {
 
     final image = tester.widget<Image>(find.byType(Image));
     expect(image.fit, BoxFit.fill);
-    expect(image.filterQuality, FilterQuality.none);
+    expect(image.filterQuality, FilterQuality.medium);
   });
 
-  testWidgets('battle は FilterQuality.none で整数倍サイズを指定する', (tester) async {
+  testWidgets('battle は縮小補間し、装飾と同じ48マスに収める', (tester) async {
     await _pumpPortrait(
       tester,
       CharacterPortrait(
@@ -285,7 +298,7 @@ void main() {
     );
 
     final image = tester.widget<Image>(find.byType(Image));
-    expect(image.filterQuality, FilterQuality.none);
+    expect(image.filterQuality, FilterQuality.medium);
     expect(image.width, 48);
     expect(image.height, 48);
     expect(image.errorBuilder, isNotNull);
@@ -307,7 +320,7 @@ void main() {
       (overlay.image as AssetImage).assetName,
       'assets/images/accessories/accessory_03_earpiece.png',
     );
-    expect(overlay.filterQuality, FilterQuality.none);
+    expect(overlay.filterQuality, FilterQuality.low);
     expect(overlay.width, 48);
     expect(overlay.height, 48);
     expect(_battleOverlayPaint(), findsNothing);

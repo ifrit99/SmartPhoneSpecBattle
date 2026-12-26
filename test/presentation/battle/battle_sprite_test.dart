@@ -7,6 +7,19 @@ import 'package:spec_battle_game/presentation/battle/battle_cue.dart';
 import 'package:spec_battle_game/presentation/widgets/battle/battle_sprite.dart';
 
 void main() {
+  testWidgets('詠唱がちょうど360msで終了しても補間値が範囲を超えない', (tester) async {
+    final controller = BattleSpriteController();
+    await _pumpSprite(tester, controller: controller);
+    controller.play(SpriteState.cast);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 360));
+    expect(tester.takeException(), isNull);
+    expect(_offset(tester).dx, 0);
+    // Flutter は終端を過ぎたフレームで完了を通知する。
+    await tester.pump(const Duration(milliseconds: 16));
+    expect(controller.state, SpriteState.idle);
+  });
+
   testWidgets('初期フレームは変位 0・ティントなし', (tester) async {
     final controller = BattleSpriteController();
     await _pumpSprite(tester, controller: controller);

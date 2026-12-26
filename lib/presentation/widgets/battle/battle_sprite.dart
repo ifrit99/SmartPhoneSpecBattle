@@ -265,7 +265,8 @@ class _BattleSpriteState extends State<BattleSprite>
     if (t <= 0.57) {
       return 1;
     }
-    return 1 - Curves.easeIn.transform((t - 0.57) / 0.43);
+    // 終端では丸め誤差で 1.0 をわずかに超えることがある。
+    return 1 - Curves.easeIn.transform(((t - 0.57) / 0.43).clamp(0.0, 1.0));
   }
 
   _SpritePose _castPose(double t, double size, double sign) {
