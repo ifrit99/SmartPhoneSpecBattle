@@ -1,5 +1,7 @@
 # コーディング規約とルール
 
+共通の内側ループ・検証は ifrit99/life の `dev/rules/` を読む（写さない）。本書はコードの書き方。エージェントの例外は [AGENTS.md](../AGENTS.md)。
+
 ## 命名規則
 - **ファイル名・ディレクトリ名**: スネークケース (`snake_case.dart`)。プレフィックスやサフィックスに型を含めない。
 - **クラス名**: パスカルケース (`PascalCase`)。Widgetクラス、モデルクラス、サービスクラスなど全て適用。
@@ -31,3 +33,5 @@
 ## 学習パターン（失敗→ルール）
 - 想定外の動作をしたら、そのパターンを1行で追記して同じミスを防ぐ。
 - 同じ指摘が2つの PR で出たら、REVIEW.md か本書に1行足す。
+- ランキング参加の CSP: flutterfire は `initializeApp` 時に core / auth / firestore のインラインスクリプトを書く。`web/_headers` の `script-src` にその SHA-256 が無いと本番で「参加に失敗しました」になる。firebase 系（とくに `firebase_core_web` / firebasejs）を上げたら `test/data/firebase_csp_headers_test.dart` が落ちるので、ソースからハッシュを再計算して `_headers` を更新する（`'unsafe-inline'` は使わない）。
+- firebase 系のサービス（Storage など）を pubspec に足したら、`test/data/firebase_csp_headers_test.dart` の `_firebaseInlineServices` にも足し、`web/_headers` のハッシュを更新する。
