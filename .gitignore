@@ -43,6 +43,9 @@ app.*.map.json
 # テストレポート（ブラウジングテストのスクリーンショット・動画等）
 docs/reports/
 
+# ミューテーションテストのローカル出力
+mutation-test-report/
+
 # 一時スクリプト
 .gstack/
 
