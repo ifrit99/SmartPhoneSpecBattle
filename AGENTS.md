@@ -46,6 +46,8 @@ life の default branch は `main`。共通と食い違うときは、このフ�
 - `Verified:` は **コミット末尾の trailer**（life `dev/rules/verification.md`）。語は `analyze` `test` `verify-ssb` `tlc` `none`（`verify-ssb` は [#90](https://github.com/ifrit99/SmartPhoneSpecBattle/pull/90) の設計。スキルが来るまでは `analyze` / `test` / `none`）。検証しなかったときも `Verified: none (理由)` と書く。
 - **共通の観察ゲートの置き場はこのリポの CI**。数え方は life どおり `git log` の trailer。`Verified:` が無いことだけで PR を落としてはいけない。観察はログに出すだけ。enforce はイフリトが決めるまでやらない。入れる PR は [decision-log](docs/decision-log.md)（#90 の `Verified:` 運用が回ったあとの別 PR）。
 - 実装役が検証後にコミット・push・PRを作成し、検証役の指摘を同じ PR で直す。マージはユーザー判断に従う。
+- 文書（本書・`docs/` 配下・コード中のコメント）と既存コードが食い違うときは、書き方や作法は既存コードに合わせる。古い文書に合わせて、動いている既存コードを書き換えない。見つけた食い違いは、最後の報告（PR 本文）にすべて挙げる。
+- 例外: 通貨の計算、Firebase / `firestore.rules`、CSP（`web/_headers` など）、CI・デプロイ設定、秘密情報の扱いで食い違いを見つけたときは、どちらにも合わせず手を止め、食い違いの内容を報告してユーザーの判断を待つ。
 
 ## UI / 見た目
 
