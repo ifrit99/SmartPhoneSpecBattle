@@ -1,0 +1,64 @@
+# 週次ミューテーションテスト。AI が書いたテストがバグを落とせるかを測る。
+# トリガー: 毎週 + 手動。push / pull_request では動かない。
+# スコアの閾値では失敗にしない（観察のみ。閾値は後で決める）。
+name: Mutation test (weekly)
+
+on:
+  schedule:
+    # 日曜 06:00 UTC = 日曜 15:00 JST
+    - cron: "0 6 * * 0"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mutation-test
+  cancel-in-progress: true
+
+jobs:
+  mutation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: リポジトリをチェックアウト
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+
+      - name: Flutter SDK をセットアップ
+        uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc  # v2.24.0
+        with:
+          flutter-version: "3.44.0"
+          channel: stable
+          cache: true
+
+      - name: 依存関係をインストール
+        run: flutter pub get
+
+      - name: mutation_test を入れる
+        run: dart pub global activate mutation_test 1.8.1
+
+      - name: ミューテーションテストを実行
+        # 終了コードは閾値では落とさない（tool/mutation_test.xml の failure=0）。
+        # 未改変ソースでテストが落ちたときなど、実行自体の失敗はジョブを落とす。
+        run: |
+          set -euo pipefail
+          export PATH="$PATH:$HOME/.pub-cache/bin"
+          mkdir -p mutation-test-report
+          mutation_test tool/mutation_test.xml \
+            -o mutation-test-report \
+            -f all \
+            --exclude-strings \
+            | tee mutation-test-report/stdout.log
+
+      - name: スコアと生き残りを Job Summary へ
+        if: always()
+        run: python3 tool/summarize_mutation_report.py mutation-test-report
+
+      - name: レポートを成果物にする
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
+        with:
+          name: mutation-test-report
+          path: mutation-test-report
+          if-no-files-found: warn
+          retention-days: 30

@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  週次ミューテーションテストの対象。
+  スペック比較（端末→ステータス / 戦闘力順位）と勝敗判定だけを見る。
+  しきい値は 0%（スコアでは落とさない。閾値は後で決める）。
+-->
+<mutations version="1.2">
+  <files>
+    <file>lib/domain/services/character_generator.dart
+      <!-- generateSeed / generate のスペック由来部分 -->
+      <lines begin="12" end="32"/>
+      <!-- DeviceSpecs → 基礎ステータス -->
+      <lines begin="113" end="137"/>
+    </file>
+    <file>lib/domain/services/power_rating_service.dart
+      <!-- powerScore / estimate / _deviceScore / _tierFor -->
+      <lines begin="89" end="157"/>
+    </file>
+    <file>lib/domain/services/battle_engine.dart
+      <!-- バトルループと playerWon の決定 -->
+      <lines begin="166" end="261"/>
+      <!-- 50ターン到達時の勝敗 -->
+      <lines begin="413" end="439"/>
+    </file>
+    <file>lib/domain/models/stats.dart
+      <!-- hpPercentage / isAlive（勝敗の入力） -->
+      <lines begin="40" end="44"/>
+    </file>
+    <file>lib/domain/enums/element_type.dart
+      <!-- 相性倍率と OS バージョン→属性 -->
+      <lines begin="26" end="52"/>
+    </file>
+  </files>
+  <commands>
+    <!-- 対象ロジックのテストだけ。1コマンドにして変異ごとの起動を短くする。 -->
+    <command group="test" working-directory="." timeout="30">flutter test --no-pub --reporter compact test/domain/battle_engine_test.dart test/domain/power_rating_service_test.dart test/widget_test.dart test/domain/element_type_test.dart</command>
+  </commands>
+  <threshold failure="0">
+    <rating over="100" name="A"/>
+    <rating over="80" name="B"/>
+    <rating over="60" name="C"/>
+    <rating over="40" name="D"/>
+    <rating over="20" name="E"/>
+    <rating over="0" name="F"/>
+  </threshold>
+</mutations>
