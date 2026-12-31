@@ -69,7 +69,11 @@ def parse_stdout(stdout_path: Path | None) -> dict[str, str]:
 def score_line(stats: dict[str, str], survivor_count: int) -> str:
     total = int(stats["total"]) if "total" in stats else None
     if total is None or total <= 0:
-        return f"スコア: 不明（生き残った変異 {survivor_count} 件）"
+        return (
+            f"スコア: 不明（生き残った変異 {survivor_count} 件）。"
+            "stdout.log から Total tests を読めなかった。"
+            "mutation_test の表示が変わった可能性がある。"
+        )
     undetected = int(stats.get("undetected", survivor_count))
     detected = max(total - undetected, 0)
     pct = 100.0 * detected / total
@@ -97,6 +101,10 @@ def render_markdown(
         lines.append(
             f"タイムアウト: {stats.get('timeouts', '?')}  /  テスト未カバー: {stats.get('not_covered', '?')}"
         )
+    lines.append(
+        "読み方: CharacterGenerator に専用テストは無く、widget_test の同一スペック/シード比較だけ。"
+        "clamp や分散の生き残りは、専用テストが無いための点数の低さになりやすい。"
+    )
     lines.extend(["", f"生き残った変異: {len(survivors)} 件", ""])
     if not survivors:
         lines.append("生き残りなし。")
@@ -130,6 +138,12 @@ def main() -> int:
         return 1
     rating, success, survivors = parse_xml(xml_path)
     stats = parse_stdout(report_dir / "stdout.log")
+    if "total" not in stats:
+        print(
+            "警告: stdout.log から Total tests を読めなかった。"
+            "mutation_test の表示が変わった可能性がある。",
+            file=sys.stderr,
+        )
     markdown = render_markdown(rating, success, survivors, stats)
     summary_path = report_dir / "summary.md"
     summary_path.write_text(markdown, encoding="utf-8")

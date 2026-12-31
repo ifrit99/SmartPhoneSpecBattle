@@ -37,6 +37,9 @@ jobs:
       - name: mutation_test を入れる
         run: dart pub global activate mutation_test 1.8.1
 
+      - name: 行範囲の先頭が期待する関数か確かめる
+        run: python3 tool/check_mutation_ranges.py
+
       - name: ミューテーションテストを実行
         # 終了コードは閾値では落とさない（tool/mutation_test.xml の failure=0）。
         # 未改変ソースでテストが落ちたときなど、実行自体の失敗はジョブを落とす。

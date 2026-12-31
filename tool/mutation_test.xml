@@ -3,6 +3,7 @@
   週次ミューテーションテストの対象。
   スペック比較（端末→ステータス / 戦闘力順位）と勝敗判定だけを見る。
   しきい値は 0%（スコアでは落とさない。閾値は後で決める）。
+  行番号は tool/check_mutation_ranges.py が先頭行の関数名と突き合わせる。
 -->
 <mutations version="1.2">
   <files>
@@ -13,24 +14,36 @@
       <lines begin="113" end="137"/>
     </file>
     <file>lib/domain/services/power_rating_service.dart
-      <!-- powerScore / estimate / _deviceScore / _tierFor -->
-      <lines begin="89" end="157"/>
+      <!-- powerScore / estimate / _deviceScore -->
+      <lines begin="89" end="148"/>
+      <!-- _tierFor -->
+      <lines begin="150" end="157"/>
     </file>
     <file>lib/domain/services/battle_engine.dart
-      <!-- バトルループと playerWon の決定 -->
-      <lines begin="166" end="261"/>
+      <!-- バトルループと playerWon の決定（経験値・ログ・BattleResult 組み立ては含めない） -->
+      <lines begin="166" end="240"/>
       <!-- 50ターン到達時の勝敗 -->
       <lines begin="413" end="439"/>
     </file>
     <file>lib/domain/models/stats.dart
       <!-- hpPercentage / isAlive（勝敗の入力） -->
-      <lines begin="40" end="44"/>
+      <lines begin="41" end="42"/>
+      <lines begin="44" end="44"/>
     </file>
     <file>lib/domain/enums/element_type.dart
-      <!-- 相性倍率と OS バージョン→属性 -->
-      <lines begin="26" end="52"/>
+      <!-- 相性倍率 -->
+      <lines begin="26" end="38"/>
+      <!-- OS バージョン→属性 -->
+      <lines begin="42" end="52"/>
     </file>
   </files>
+  <exclude>
+    <!--
+      codeUnit - 0x30 の 0x30 は 48 = 6*8。ElementType.values.length は 6 なので
+      +/- を入れ替えても % 6 の結果は同じ。テストでは見分けられない同値変異。
+    -->
+    <regex pattern="codeUnit\s*-\s*0x30"/>
+  </exclude>
   <commands>
     <!-- 対象ロジックのテストだけ。1コマンドにして変異ごとの起動を短くする。 -->
     <command group="test" working-directory="." timeout="30">flutter test --no-pub --reporter compact test/domain/battle_engine_test.dart test/domain/power_rating_service_test.dart test/widget_test.dart test/domain/element_type_test.dart</command>
